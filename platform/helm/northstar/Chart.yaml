@@ -1,0 +1,8 @@
+apiVersion: v2
+name: northstar
+description: ABC Physical-AI Platform - Cosmos Factory (Engine 1) + Nemotron Brain (Engine 2)
+type: application
+version: 0.1.0
+appVersion: "0.1.0"
+maintainers:
+  - name: ABC

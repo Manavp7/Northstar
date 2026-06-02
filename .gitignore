@@ -1,0 +1,33 @@
+# Python
+__pycache__/
+*.py[cod]
+*.egg-info/
+.eggs/
+build/
+dist/
+.venv/
+venv/
+.env
+.mypy_cache/
+.pytest_cache/
+.ruff_cache/
+
+# Node
+node_modules/
+sdk/ts/dist/
+frontend/dist/
+*.tsbuildinfo
+
+# Data / artifacts (never commit client data or model weights)
+.northstar_data/
+data/tenants/
+artifacts/
+mlruns/
+*.ckpt
+*.safetensors
+*.onnx
+
+# OS / editor
+.DS_Store
+.idea/
+.vscode/

@@ -1,0 +1,60 @@
+{
+  "title": "Northstar Physical-AI Platform",
+  "uid": "northstar-overview",
+  "schemaVersion": 39,
+  "timezone": "browser",
+  "refresh": "10s",
+  "tags": ["northstar", "physical-ai"],
+  "templating": {
+    "list": [
+      {"name": "tenant", "type": "query", "query": "label_values(northstar_agent_runs_total, tenant)"}
+    ]
+  },
+  "panels": [
+    {
+      "type": "timeseries", "title": "Generation jobs by status",
+      "gridPos": {"h": 8, "w": 12, "x": 0, "y": 0},
+      "targets": [{"expr": "sum by (status) (rate(northstar_generation_jobs_total{tenant=~\"$tenant\"}[5m]))"}]
+    },
+    {
+      "type": "timeseries", "title": "Agent runs by outcome",
+      "gridPos": {"h": 8, "w": 12, "x": 12, "y": 0},
+      "targets": [{"expr": "sum by (outcome) (rate(northstar_agent_runs_total{tenant=~\"$tenant\"}[5m]))"}]
+    },
+    {
+      "type": "timeseries", "title": "Tool calls by result",
+      "gridPos": {"h": 8, "w": 12, "x": 0, "y": 8},
+      "targets": [{"expr": "sum by (result) (rate(northstar_tool_calls_total[5m]))"}]
+    },
+    {
+      "type": "timeseries", "title": "Inference latency p95 (s) by model",
+      "gridPos": {"h": 8, "w": 12, "x": 12, "y": 8},
+      "targets": [{"expr": "histogram_quantile(0.95, sum by (le, model) (rate(northstar_inference_latency_seconds_bucket[5m])))"}]
+    },
+    {
+      "type": "stat", "title": "Human-in-the-loop escalations (rate)",
+      "gridPos": {"h": 6, "w": 8, "x": 0, "y": 16},
+      "targets": [{"expr": "sum(rate(northstar_agent_runs_total{outcome=\"needs_human\"}[15m]))"}]
+    },
+    {
+      "type": "stat", "title": "Kill-switch / guardrail blocks (rate)",
+      "gridPos": {"h": 6, "w": 8, "x": 8, "y": 16},
+      "targets": [{"expr": "sum(rate(northstar_tool_calls_total{result=~\"blocked.*\"}[15m]))"}]
+    },
+    {
+      "type": "stat", "title": "Auto-rejected synthetic (Reason critique)",
+      "gridPos": {"h": 6, "w": 8, "x": 16, "y": 16},
+      "targets": [{"expr": "sum(rate(northstar_generation_jobs_total{status=\"succeeded\"}[1h]))"}]
+    },
+    {
+      "type": "timeseries", "title": "Perception cache hit/miss (rate)",
+      "gridPos": {"h": 8, "w": 12, "x": 0, "y": 22},
+      "targets": [{"expr": "sum by (result) (rate(northstar_perception_cache_total[5m]))"}]
+    },
+    {
+      "type": "timeseries", "title": "Distillation runs by result (Engine #3)",
+      "gridPos": {"h": 8, "w": 12, "x": 12, "y": 22},
+      "targets": [{"expr": "sum by (result) (rate(northstar_distill_runs_total[15m]))"}]
+    }
+  ]
+}

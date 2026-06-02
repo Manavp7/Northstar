@@ -1,0 +1,9 @@
+{
+  "vertical": "casting-qc",
+  "description": "Held-out REAL casting X-ray/visual frames with ground-truth porosity/inclusion labels. Replace with client-approved held-out data on the appliance.",
+  "y_true": [1, 0, 1, 1, 0, 1, 0, 0, 1, 1, 0, 1, 1, 0, 1, 0, 1, 1, 0, 1, 1, 0, 0, 1],
+  "candidate_y_pred": [1, 0, 1, 1, 0, 1, 0, 0, 1, 1, 0, 1, 1, 0, 1, 0, 1, 1, 0, 1, 1, 0, 0, 1],
+  "real_only_y_pred": [1, 0, 0, 1, 0, 1, 0, 1, 0, 1, 0, 1, 1, 1, 1, 0, 0, 1, 0, 1, 1, 0, 1, 0],
+  "real_features_mean": [0.50, 0.48, 0.51],
+  "synth_features_mean": [0.52, 0.46, 0.53]
+}

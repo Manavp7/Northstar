@@ -1,0 +1,74 @@
+[build-system]
+requires = ["setuptools>=68", "wheel"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "northstar"
+version = "0.1.0"
+description = "ABC Physical-AI Platform - Cosmos Factory (Engine 1) + Nemotron Brain (Engine 2) on open NVIDIA models."
+readme = "README.md"
+requires-python = ">=3.11"
+license = { text = "MIT" }
+authors = [{ name = "ABC" }]
+dependencies = [
+    "fastapi>=0.110",
+    "uvicorn[standard]>=0.29",
+    "pydantic>=2.6",
+    "pydantic-settings>=2.2",
+    "httpx>=0.27",
+    "numpy>=1.26",
+    "jsonschema>=4.21",
+    "prometheus-client>=0.20",
+    "tenacity>=8.2",
+    "structlog>=24.1",
+    "python-multipart>=0.0.9",
+]
+
+[project.optional-dependencies]
+# Heavy integrations are optional; the platform runs in MODE=mock without them.
+infra = [
+    "sqlalchemy>=2.0",
+    "psycopg[binary]>=3.1",
+    "redis>=5.0",
+    "boto3>=1.34",
+    "mlflow>=2.12",
+    "prefect>=2.16",
+]
+dev = [
+    "pytest>=8.1",
+    "pytest-asyncio>=0.23",
+    "ruff>=0.4",
+    "mypy>=1.9",
+]
+
+[project.scripts]
+northstar = "libs.cli:main"
+
+[tool.setuptools.packages.find]
+where = ["."]
+# The SDKs (sdk/) are standalone distributables with their own manifests.
+include = ["libs*", "factory*", "brain*", "seam*", "security*", "ingest*", "distill*"]
+exclude = ["tests*", "design*", "platform*", "runbooks*", "eval*", "sdk*"]
+
+[tool.ruff]
+line-length = 100
+target-version = "py311"
+
+[tool.ruff.lint]
+select = ["E", "F", "I", "UP", "B"]
+# E501: long lines OK. UP042: str+Enum is intentional (pydantic/JSON friendly).
+ignore = ["E501", "UP042"]
+
+[tool.ruff.lint.flake8-bugbear]
+# FastAPI dependency-injection defaults are the idiomatic pattern, not bugs.
+extend-immutable-calls = ["fastapi.Depends", "fastapi.Header", "fastapi.Query"]
+
+[tool.pytest.ini_options]
+asyncio_mode = "auto"
+testpaths = ["tests"]
+# Make the non-installed top-level dirs (eval/, runbooks/) importable in tests.
+pythonpath = ["."]
+
+[tool.mypy]
+python_version = "3.11"
+ignore_missing_imports = true

@@ -1,0 +1,71 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: brain
+  labels: { app: brain, engine: "2", track: stable }
+spec:
+  replicas: {{ .Values.brain.replicaCount }}
+  selector:
+    matchLabels: { app: brain, track: stable }
+  template:
+    metadata:
+      labels: { app: brain, track: stable }
+      annotations:
+        prometheus.io/scrape: "true"
+        prometheus.io/port: "{{ .Values.brain.port }}"
+    spec:
+      imagePullSecrets:
+        - name: {{ .Values.global.imagePullSecret }}
+      containers:
+        - name: brain
+          image: "{{ .Values.global.imageRegistry }}/{{ .Values.brain.image }}:{{ .Values.brain.tag }}"
+          ports:
+            - containerPort: {{ .Values.brain.port }}
+          env:
+{{ include "northstar.env" . | indent 12 }}
+          readinessProbe:
+            httpGet: { path: /healthz, port: {{ .Values.brain.port }} }
+            initialDelaySeconds: 5
+          livenessProbe:
+            httpGet: { path: /healthz, port: {{ .Values.brain.port }} }
+            initialDelaySeconds: 10
+          resources: {{ toYaml .Values.brain.resources | nindent 12 }}
+{{- if .Values.brain.canary.enabled }}
+---
+# Canary: candidate model/image on a separate track. The Service selects both
+# tracks; scale canary replicas to shift the traffic share (weight).
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: brain-canary
+  labels: { app: brain, engine: "2", track: canary }
+spec:
+  replicas: {{ max 1 (div (mul .Values.brain.replicaCount .Values.brain.canary.weight) 100) }}
+  selector:
+    matchLabels: { app: brain, track: canary }
+  template:
+    metadata:
+      labels: { app: brain, track: canary }
+    spec:
+      imagePullSecrets:
+        - name: {{ .Values.global.imagePullSecret }}
+      containers:
+        - name: brain
+          image: "{{ .Values.global.imageRegistry }}/{{ .Values.brain.image }}:{{ .Values.brain.canary.tag }}"
+          ports:
+            - containerPort: {{ .Values.brain.port }}
+          env:
+{{ include "northstar.env" . | indent 12 }}
+          readinessProbe:
+            httpGet: { path: /healthz, port: {{ .Values.brain.port }} }
+{{- end }}
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: brain
+spec:
+  selector: { app: brain }   # spans stable + canary tracks
+  ports:
+    - port: {{ .Values.brain.port }}
+      targetPort: {{ .Values.brain.port }}

@@ -1,0 +1,8 @@
+# Numeric definition of "production-ready" for the weld-QC vertical.
+# A model artifact is refused registration (and CI fails) unless it clears
+# every one of these on the held-out REAL set. Tune per vertical/per client.
+
+min_recall: 0.995            # missing a real defect is the costly error
+max_false_reject_rate: 0.02  # cost-of-quality: good parts wrongly flagged
+min_synthetic_uplift: 0.0    # synthetic data must not regress vs real-only
+max_fid: 50.0                # synthetic realism ceiling (lower is better)

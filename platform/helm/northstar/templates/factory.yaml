@@ -1,0 +1,42 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: factory
+  labels: { app: factory, engine: "1" }
+spec:
+  replicas: {{ .Values.factory.replicaCount }}
+  selector:
+    matchLabels: { app: factory }
+  template:
+    metadata:
+      labels: { app: factory }
+      annotations:
+        prometheus.io/scrape: "true"
+        prometheus.io/port: "{{ .Values.factory.port }}"
+    spec:
+      imagePullSecrets:
+        - name: {{ .Values.global.imagePullSecret }}
+      containers:
+        - name: factory
+          image: "{{ .Values.global.imageRegistry }}/{{ .Values.factory.image }}:{{ .Values.factory.tag }}"
+          ports:
+            - containerPort: {{ .Values.factory.port }}
+          env:
+{{ include "northstar.env" . | indent 12 }}
+          readinessProbe:
+            httpGet: { path: /healthz, port: {{ .Values.factory.port }} }
+            initialDelaySeconds: 5
+          livenessProbe:
+            httpGet: { path: /healthz, port: {{ .Values.factory.port }} }
+            initialDelaySeconds: 10
+          resources: {{ toYaml .Values.factory.resources | nindent 12 }}
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: factory
+spec:
+  selector: { app: factory }
+  ports:
+    - port: {{ .Values.factory.port }}
+      targetPort: {{ .Values.factory.port }}

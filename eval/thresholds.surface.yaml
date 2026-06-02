@@ -1,0 +1,8 @@
+# Readiness gate for the surface-inspection vertical (scratches / dents / stains
+# on finished surfaces). Cosmetic defects tolerate a touch more false-reject than
+# structural welds, but missed defects still dominate the cost function.
+
+min_recall: 0.98
+max_false_reject_rate: 0.05
+min_synthetic_uplift: 0.0
+max_fid: 70.0

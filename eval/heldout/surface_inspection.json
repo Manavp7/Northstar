@@ -1,0 +1,9 @@
+{
+  "vertical": "surface-inspection",
+  "description": "Held-out REAL surface frames (scratches/dents/stains) with ground-truth cosmetic-defect labels. Replace with client-approved held-out data on the appliance.",
+  "y_true": [1, 0, 1, 0, 1, 1, 0, 1, 0, 0, 1, 1, 0, 1, 0, 1, 0, 1, 1, 0, 1, 0, 1, 0],
+  "candidate_y_pred": [1, 0, 1, 0, 1, 1, 0, 1, 0, 0, 1, 1, 0, 1, 0, 1, 0, 1, 1, 0, 1, 0, 1, 0],
+  "real_only_y_pred": [1, 0, 0, 0, 1, 1, 1, 1, 0, 0, 1, 0, 0, 1, 0, 1, 1, 0, 1, 0, 1, 0, 0, 0],
+  "real_features_mean": [0.49, 0.50, 0.50],
+  "synth_features_mean": [0.51, 0.48, 0.52]
+}

@@ -1,0 +1,19 @@
+{
+  "name": "@abc/northstar-sdk",
+  "version": "0.2.0",
+  "description": "TypeScript client SDK for the ABC Physical-AI Platform (Cosmos Factory + Nemotron Brain).",
+  "type": "module",
+  "main": "dist/index.js",
+  "module": "dist/index.js",
+  "types": "dist/index.d.ts",
+  "files": ["dist", "src", "README.md"],
+  "scripts": {
+    "build": "tsc -p tsconfig.json",
+    "prepublishOnly": "npm run build"
+  },
+  "engines": { "node": ">=18" },
+  "license": "MIT",
+  "devDependencies": {
+    "typescript": "^5.4.0"
+  }
+}

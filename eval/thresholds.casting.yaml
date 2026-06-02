@@ -1,0 +1,8 @@
+# Readiness gate for the casting-QC vertical (porosity / inclusions / cold-shut
+# in metal castings). Slightly looser than weld because the defect signal is
+# subtler, but still recall-first (a shipped porous casting is the costly miss).
+
+min_recall: 0.99
+max_false_reject_rate: 0.03
+min_synthetic_uplift: 0.0
+max_fid: 60.0

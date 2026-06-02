@@ -1,0 +1,57 @@
+# On-prem deployment values. Designed for an air-gapped appliance: images come
+# from a private registry, models are NVIDIA NIMs, data never leaves the box.
+global:
+  imageRegistry: registry.local
+  imagePullSecret: northstar-regcred
+  mode: real            # 'mock' for a hardware-free pilot, 'real' for NIMs
+  tenant: default
+
+factory:
+  replicaCount: 1
+  image: northstar/factory
+  tag: "0.1.0"
+  port: 8001
+  resources:
+    requests: { cpu: "1", memory: 2Gi }
+    limits: { cpu: "4", memory: 8Gi }
+
+brain:
+  replicaCount: 2
+  image: northstar/brain
+  tag: "0.1.0"
+  port: 8002
+  resources:
+    requests: { cpu: "1", memory: 2Gi }
+    limits: { cpu: "4", memory: 8Gi }
+  # Canary: a slice of Brain replicas run the candidate model tag. Promote by
+  # raising weight to 100, roll back by setting it to 0.
+  canary:
+    enabled: false
+    tag: "0.1.1"
+    weight: 10          # percent of traffic to the canary
+
+# NIM endpoints (real mode). One Service per model, backed by GPU nodes.
+nim:
+  cosmosPredict: http://nim-cosmos-predict:8000/v1
+  cosmosTransfer: http://nim-cosmos-transfer:8000/v1
+  cosmosReason: http://nim-cosmos-reason:8000/v1
+  nemotronNano: http://nim-nemotron-nano:8000/v1
+  nemotronSuper: http://nim-nemotron-super:8000/v1
+  nemotronUltra: http://nim-nemotron-ultra:8000/v1
+
+postgres:
+  url: "postgresql+psycopg://northstar:northstar@postgres:5432/northstar"
+redis:
+  url: "redis://redis:6379/0"
+s3:
+  endpoint: "http://minio:9000"
+  bucket: northstar
+mlflow:
+  uri: "http://mlflow:5000"
+
+auth:
+  enabled: true
+
+observability:
+  prometheus: true
+  grafana: true
